@@ -15,13 +15,13 @@ then takes out the one you clicked and lays it flat.
   published surfaces ([picture](#letters-on-a-one-click-sheet)).
 - **Tested against VC3D's GrowPatch** at 50 places whose surface is known: level with the best of its four settings in how much of the right sheet it gets
   (63 % of the window against 62 %), and more often a piece that is at least 90 % right (31 against 22). [The test, with its losses](#how-well-it-works).
-- **No GPU, no training, no annotations.** The example below takes about five minutes on a computer with 4 cores, download included. The scan is streamed from the open data.
+- **No GPU, no training, no annotations.** The example below takes 5 minutes on a fast computer with 4 cores and 15 on Colab's free machine, download included. The scan is streamed from the open data.
 
 It gives pieces of a few square centimetres, not whole scrolls, and it can be wrong: [where it fails](#where-it-fails), [which tool when](#which-tool-when).
 
 ## Try it
 
-In the browser, on Colab's free machine: [try_it.ipynb](https://colab.research.google.com/github/arandomhooman/layercount/blob/main/try_it.ipynb) (about 8 minutes).
+In the browser, on Colab's free machine: [try_it.ipynb](https://colab.research.google.com/github/arandomhooman/layercount/blob/main/try_it.ipynb) (about 15 minutes).
 Or on Linux or Windows, with Python 3.12 or 3.13:
 
 ```sh
