@@ -122,7 +122,7 @@ def grow(place: dict, a, settings: dict) -> tuple[np.ndarray, float]:
 
 
 def ours(place: dict, a, settings: dict) -> tuple[np.ndarray, float]:
-    """The command line as it comes"""
+    """The command line as it comes, without the neighbouring sheets"""
     out = a.bench / "work" / "ours" / place["name"]
     command = [
         "layercount",
@@ -134,6 +134,7 @@ def ours(place: dict, a, settings: dict) -> tuple[np.ndarray, float]:
         str(out.parent),
     ]
     command += ["--name", place["name"], "--threads", str(a.threads), "--cache", str(a.cache)]
+    command += ["--layers", "0", "0"]  # the test counts the clicked sheet alone, and its minutes
     if "size" in settings:
         command += ["--size", *[str(settings["size"])] * 2, "--passes", str(settings["passes"])]
     try:

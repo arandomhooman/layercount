@@ -8,7 +8,7 @@ import made_up
 import numpy as np
 import pytest
 
-from layercount import grow, scroll, volumes, windings
+from layercount import grow, pictures, scroll, volumes, windings
 from layercount.surface import read_tifxyz
 
 
@@ -85,6 +85,12 @@ def test_the_command_line_speaks_in_voxels_of_the_full_size(tmp_path):
     mesh, step = read_tifxyz(tmp_path / "out" / "a")
     off = turn_of(mesh / 4, first)
     assert step == 16 and len(off) > 4000 and np.mean(np.abs(off) < 0.25) > 0.98
+    for n in (-1, 1):  # the sheets on either side come without being asked for
+        beside, _ = read_tifxyz(tmp_path / "out" / f"a_layer{n:+d}")
+        off = turn_of(beside / 4, first)
+        assert len(off) > 2000 and np.mean(np.abs(off - n) < 0.25) > 0.95
+        assert json.loads((tmp_path / "out" / f"a_layer{n:+d}" / "meta.json").read_text())["layer"] == n
+    assert "earlier run" not in r.stdout and (tmp_path / "out" / "a" / "cross_section.png").exists()
     meta, report = (json.loads((tmp_path / "out" / "a" / f"{n}.json").read_text()) for n in ("meta", "report"))
     assert (
         np.isclose(meta["voxelsize"], 9.362 / 4)
@@ -108,11 +114,43 @@ def test_the_command_line_speaks_in_voxels_of_the_full_size(tmp_path):
         ("c", "", "isn't known"),
         ("d", f"--umbilicus {(tmp_path / 'low.json').as_posix()}", "only known from z 0 to 376"),
     ):
-        command = f"--level 2 --voxel-um 9.362 {centre} --size 2.4 2.4 --passes 1 --name {name} --no-pictures"
+        command = f"--level 2 --voxel-um 9.362 {centre} --size 2.4 2.4 --passes 1 --name {name} --no-pictures --layers 0 0"
         command += " --seed %d %d %d" % tuple(4 * v for v in seed[::-1])
         r = subprocess.run([sys.executable, "-m", "layercount", *command.split(), *where], capture_output=True, text=True)
         assert r.returncode == 0 and "no windings.json is written" in r.stdout.lower() and why in r.stdout, r.stdout + r.stderr
         assert (tmp_path / "out" / name / "x.tif").exists() and not (tmp_path / "out" / name / "windings.json").exists()
+        assert not list((tmp_path / "out").glob(f"{name}_layer*"))  # asked for the clicked sheet alone
+    again = subprocess.run([sys.executable, "-m", "layercount", *command.split(), *where], capture_output=True, text=True)
+    assert again.returncode == 0 and "has d from an earlier run" in again.stdout
+
+
+def test_the_slice_shows_every_sheet_where_it_runs():
+    """Three upright sheets side by side, a fourth one that ends below the slice; what is checked are the lines, not the legend"""
+
+    class Grey:
+        shape = (64, 700, 700)
+
+        def read(self, lo, hi):
+            return np.full(np.subtract(hi, lo), 90, np.uint8)
+
+    z, x = np.mgrid[0:61:4, 100:501:4].astype(np.float32)
+    sheets = {n: np.stack([z, 300 + 20 * n + 0.1 * x, x]) for n in (-1, 0, 1)}
+    sheets[2] = np.stack([z / 4, 345 + 0.1 * x, x])  # up to z = 15
+    click = 330, 300
+    page = np.asarray(pictures.slice_with(Grey(), 30, sheets, click)).astype(int)
+    tall = (page.shape[0] - 12) // 2  # the plain slice above, the one with the lines below
+    lo = np.array([280 + 10 - 60, 100 - 60])  # the picture begins 60 voxels before the first line
+    for n in (-1, 0, 1):
+        colour = pictures.LINES[n]
+        for at in range(150, 451, 50):
+            i, j = np.round((np.array([300 + 20 * n + 0.1 * at, at]) - lo) * 2).astype(int)
+            assert abs(page[tall + 12 + i, j] - colour).max() < 2 or (n == 0 and at == 300), (n, at)
+            assert np.ptp(page[i, j]) == 0
+    for top in (0, tall + 12):  # the ring, 9 voxels round the click
+        i, j = np.round((np.array(click) + 0.5 - lo) * 2).astype(int)
+        assert (page[top + i, j + 15 : j + 22] == 255).all(1).any() and (page[top + i, j - 21 : j - 14] == 255).all(1).any()
+    missing = (page == pictures.LINES[2]).all(2)
+    assert missing.any() and not missing[tall + 12 + 125 :].any()  # only its name in the legend
 
 
 def test_a_stopped_run_goes_on_only_with_the_same_scan_and_axis(tmp_path):

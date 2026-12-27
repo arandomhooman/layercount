@@ -191,3 +191,30 @@ def test_only_a_missing_file_is_missing(monkeypatch):
     answers[:] = [say(403, error % "AccessDenied")] * 7
     with pytest.raises(OSError, match="403"):
         volumes.get("https://a/b")
+
+
+def faces_around(*directions, apart=12.0):
+    """Predicted faces 3 voxels thick, `apart` voxels from one another, square to each of the directions"""
+    at = np.stack(np.mgrid[:192, :192, :192], -1) - 96.0
+    on = [np.abs((at @ (np.array(d) / np.linalg.norm(d)) + apart / 2) % apart - apart / 2) < 1.6 for d in directions]
+    return volumes.ArrayVolume((np.any(on, axis=0) * 255).astype(np.uint8))
+
+
+def test_a_seed_without_clear_layers_is_told_from_a_good_one():
+    for d in ((0, 1, 0), (0.2, 1, 0.6)):
+        assert grow.disc(faces_around(d), (96, 96, 96), (96, 180))[1] < 0.05
+    assert grow.disc(faces_around((0, 1, 0), (0.3, 0, 1)), (96, 96, 96), (96, 180))[1] > 0.6
+    noise = ndimage.gaussian_filter(np.random.default_rng(0).normal(size=(192,) * 3), 3.0)
+    assert grow.disc(volumes.ArrayVolume((np.abs(noise) < 0.004).astype(np.uint8) * 255), (96, 96, 96), (96, 180))[1] > grow.UNCLEAR
+    assert grow.disc(volumes.ArrayVolume(np.full(noise.shape, 255, np.uint8)), (96, 96, 96), (96, 180))[1] == 1  # no direction at all
+
+
+@pytest.mark.parametrize("directions, warned", [([(0, 1, 0)], False), ([(0, 1, 0), (0, 0, 1)], True)])
+def test_the_warning_comes_before_the_first_pass(directions, warned):
+    faces, said = faces_around(*directions), []
+    try:
+        grow.unroll(faces, faces, (96, 96, 96), 9.4, (0.6, 0.6), reach_mm=0.3, passes=1, centre=(96, 180), log=said.append)
+    except surface.Lost:
+        pass
+    first = next(i for i, m in enumerate(said) if m.startswith("pass 1"))
+    assert any(m.startswith("WARNING: there are no clear layers") for m in said[:first]) == warned

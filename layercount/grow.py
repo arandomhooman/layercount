@@ -16,6 +16,7 @@ from .surface import Lost, good_quads, normals
 from .volumes import BLOCK, Volume
 
 CORE = 40.0  # voxels around the seed within which the first disc says, in every pass, which layer is meant
+UNCLEAR = 0.3  # above this the predicted faces around the seed have no common direction, see disc()
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Unrolled:
     broken: np.ndarray  # the share of broken rules at each
     depths: np.ndarray  # the seed's layer in the slab
     kinds: np.ndarray
+    unclear: float  # how far the predicted faces around the seed are from lying side by side, 0 to 1, see disc()
     passes: list[dict] = field(default_factory=list)
 
     def neighbour(self, n: int) -> np.ndarray | None:
@@ -52,10 +54,13 @@ def on_grid(s: Slab, h: np.ndarray, kind: np.ndarray) -> np.ndarray:
     return s.surface(even(h, kind))[:, ::k, ::k]
 
 
-def disc(faces: Volume, seed, centre=None, radius: int = 44, wide: int = 60, step: int = 4) -> np.ndarray:
+def disc(faces: Volume, seed, centre=None, radius: int = 44, wide: int = 60, step: int = 4) -> tuple[np.ndarray, float]:
     """A flat piece of 2 x `wide` voxels on the predicted face at the seed (z, y, x), its rows along the scroll's height, seen from
     the scroll's centre (y, x). It is tilted like the layering: the main direction of the steps in the prediction all around, not
-    the shape of the one face, which may be grown together with its neighbour."""
+    the shape of the one face, which may be grown together with its neighbour.
+
+    Also how unclear that direction is: the strength of the second direction of the steps over that of the first. Layers that lie
+    side by side give next to 0, a jumble of faces up to 1."""
     q, r = np.asarray(seed, float), radius + 8
     lo = np.floor(q - r).astype(int) // BLOCK * BLOCK
     hi = np.ceil(q + r).astype(int) // BLOCK * BLOCK + BLOCK
@@ -66,7 +71,8 @@ def disc(faces: Volume, seed, centre=None, radius: int = 44, wide: int = 60, ste
     v = (box >= max(box.max() / 2, 1)).astype(np.float32)
     g = np.gradient(ndimage.gaussian_filter(v, 2.0))
     w = np.exp(-sum((x - float(r)) ** 2 for x in np.ogrid[tuple(slice(n) for n in v.shape)]) / (2 * (radius / 2.5) ** 2))
-    n = np.linalg.eigh(np.array([[(w * x * y).sum() for y in g] for x in g]))[1][:, -1]
+    strength, directions = np.linalg.eigh(np.array([[(w * x * y).sum() for y in g] for x in g]))
+    n, unclear = directions[:, -1], float(strength[1] / strength[2]) if strength[2] > 0 else 1.0
     at = np.argwhere(v > 0) - float(r)
     up = at @ n
     near = (np.linalg.norm(at - up[:, None] * n, axis=1) < 10) & (np.abs(up) < 6)
@@ -82,7 +88,7 @@ def disc(faces: Volume, seed, centre=None, radius: int = 44, wide: int = 60, ste
     P = middle[:, None, None] + down[:, None, None] * y + right[:, None, None] * x
     P = np.ascontiguousarray(P.astype(np.float32))
     side = normals(P, good_quads(P, float(step), 2.0))[:, len(o) // 2, len(o) // 2]
-    return P if side @ n > 0 else np.ascontiguousarray(P[:, :, ::-1])
+    return (P if side @ n > 0 else np.ascontiguousarray(P[:, :, ::-1])), unclear
 
 
 def _next_to(mesh: np.ndarray, point, step: float) -> tuple[np.ndarray, np.ndarray]:
@@ -154,7 +160,12 @@ def unroll(ct: Volume, faces: Volume, seed, voxel_um: float, size_mm=(22.0, 22.0
         log(
             "no centre given: the middle of the scan stands in for the scroll's axis, so front and back and the layers' signs may be swapped"
         )
-    mesh = disc(faces, seed, centre)
+    mesh, unclear = disc(faces, seed, centre)
+    if unclear > UNCLEAR:
+        log(
+            f"WARNING: there are no clear layers around the seed: the predicted surfaces run in different directions ({unclear:.2f}, "
+            "clear layers stay below 0.2). Don't trust what comes out without a check, or try a seed elsewhere."
+        )
     core = _points(mesh)
     core = core[np.linalg.norm(core - seed, axis=1) < CORE]
     k = int(GUIDE // STEP)
@@ -210,6 +221,6 @@ def unroll(ct: Volume, faces: Volume, seed, voxel_um: float, size_mm=(22.0, 22.0
         grid = on_grid(s, h, kind)
         mesh, source = flat(grid)
         if turn == passes or still == 2:
-            return Unrolled(mesh, s, U, B, h, kind, facts)
+            return Unrolled(mesh, s, U, B, h, kind, unclear, facts)
         middle = _place_of(source, np.array([v // 2 * k for v in size], float))
         del s, U, B

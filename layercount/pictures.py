@@ -95,6 +95,36 @@ def cross_section(ct: Volume, z: int, surfaces, zoom: float = 1.0, margin: int =
     return page
 
 
+LINES = {0: (255, 60, 60), -1: (90, 170, 255), 1: (255, 205, 60), -2: (200, 130, 255), 2: (90, 220, 110)}  # in slice_with()
+
+
+def slice_with(ct: Volume, z: int, sheets: dict[int, np.ndarray], click, zoom: int = 2) -> Image.Image:
+    """The scan's own XY slice at height z twice, plain and with the lines of the seed's own sheet (0) and of its neighbours {number:
+    mesh}; a ring marks the click (y, x) in both"""
+    cuts = {n: crossing(mesh, z).reshape(-1, 2) for n, mesh in sheets.items()}
+    points = np.concatenate([np.asarray(click, float)[None], *cuts.values()])
+    box = points.min(0) - 60, points.max(0) + 60
+    order = sorted(sheets, key=abs, reverse=True)  # the seed's own comes last, on top
+    drawn = cross_section(ct, z, [(sheets[n], LINES.get(n) or colours(n), STEP) for n in order], zoom, box=box, width=3)
+    plain = cross_section(ct, z, [], zoom, box=box)
+    y, x = (np.asarray(click, float) - np.maximum(np.floor(box[0]), 0) + 0.5) * zoom
+    r = 9 * zoom
+    for page in (plain, drawn):
+        ImageDraw.Draw(page).ellipse((x - r, y - r, x + r, y + r), outline=(255, 255, 255), width=3)
+    beside = drawn.height > drawn.width
+    gap, w, h = 12, *drawn.size
+    page = Image.new("RGB", (2 * w + gap, h) if beside else (w, 2 * h + gap), "white")
+    page.paste(plain, (0, 0))
+    at = (w + gap, 0) if beside else (0, h + gap)
+    page.paste(drawn, at)
+    size = max(12 * zoom, page.width // 70)  # so that it can still be read when a wide picture is made to fit the screen
+    draw, label = ImageDraw.Draw(page), font(size)
+    for i, n in enumerate(sorted(sheets)):
+        draw.text((at[0] + size // 2, at[1] + size // 3 + i * size * 7 // 6), (f"{n:+d}" if n else "0 (the click)") + ("" if len(cuts[n]) else ": not at this height"), fill=LINES.get(n) or colours(n),
+                  font=label, stroke_width=3, stroke_fill="black")  # fmt: skip
+    return page
+
+
 def colours(n) -> tuple[int, int, int]:
     """A colour for a layer: neighbours always differ clearly; the seed's own layer (0) is white"""
     if n == 0:

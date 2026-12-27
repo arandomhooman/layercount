@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -94,9 +95,10 @@ def arguments(argv=None):
         "--layers",
         type=int,
         nargs=2,
-        default=(0, 0),
+        default=(-1, 1),
         metavar=("FROM", "TO"),
-        help="also write neighbouring layers: -1 1 is one to either side; + is further into the papyrus",
+        help="the layers to write: by default the seed's own (0) and one to either side, as NAME_layer-1 and NAME_layer+1; + is further "
+        "into the papyrus; 0 0: only the seed's own",
     )
     ap.add_argument(
         "--passes",
@@ -211,6 +213,11 @@ def run(a) -> None:
         v / shrunk for v in a.seed
     )  # in here everything is in voxels of the level that is read, what is typed and written isn't
     name = a.name or "%s_%d_%d_%d" % (a.scroll or "sheet", *a.seed)
+    if old := sorted(p.name for p in a.out.glob(f"{glob.escape(name)}*") if p.name == name or p.name.startswith(f"{name}_layer")):
+        log(
+            f"WARNING: {a.out} has {', '.join(old)} from an earlier run. What this run writes too is replaced, the rest stays and may not belong to "
+            "it: better give a new --out"
+        )
     axis, source = whole_axis(a, cache, um, ct.shape, shrunk)
     centre = volumes.axis_at(axis, z)
     log(
@@ -256,12 +263,14 @@ def run(a) -> None:
         ),  # the scan itself: positions are in its full-size voxels
         "surfaces": str(faces_source),
     }
+    sheets = {}
     for n in sorted(range(a.layers[0], a.layers[1] + 1), key=abs):
         mesh = r.neighbour(n) if n else r.mesh
         folder = a.out / (name if n == 0 else f"{name}_layer{n:+d}")
         if mesh is None:
-            log(f"layer {n:+d}: next to nothing of it in the slab")
+            log(f"layer {n:+d}: next to nothing of it in the slab, so it isn't written")
             continue
+        sheets[n] = mesh
         k = a.step // 4
         meta = write_tifxyz(folder, mesh[:, ::k, ::k] * shrunk, a.step * shrunk, um / shrunk, layer=n, **more)
         log(f"{folder}: {meta['area_cm2']:.2f} cm2" + (f", layer {n:+d}" if n else ""))
@@ -283,13 +292,14 @@ def run(a) -> None:
                 )
             )
             if not a.no_pictures:
-                pictures.cross_section(ct, int(round(z)), [(mesh, (255, 60, 60), 4)], zoom=2).save(folder / "cross_section.png")
                 pictures.layers_cut(ct, r.slab, r.numbers).save(folder / "layers.png")
             faces_there = windings.points(r)
             np.savez_compressed(folder / "layers.npz", **faces_there | {"xyz": faces_there["xyz"] * shrunk})
             if front >= ON_EDGE and not doubt:  # else which way is outwards isn't sure
                 pairs = windings.steps([c * (shrunk, shrunk, shrunk, 1) for c in windings.chains(r, um)])
                 (folder / "windings.json").write_text(json.dumps(windings.point_collections(pairs, name), indent=1))
+    if 0 in sheets and not a.no_pictures:  # all of them on one slice, to see which is the wanted one
+        pictures.slice_with(ct, int(round(z)), sheets, (y, x)).save(a.out / name / "cross_section.png")
 
 
 if __name__ == "__main__":

@@ -8,20 +8,22 @@ then takes out the one you clicked and lays it flat.
 
 *What one click in PHerc. 0139 gives: the [example below](#try-it).*
 
-- **One sheet, or its neighbours too.** They come out upright, as `tifxyz` surfaces for VC3D (tried with its own renderer). `--layers -1 1` adds the sheets before and behind.
+- **The sheet you clicked, and up to two neighbours.** They come out upright, as `tifxyz` surfaces for VC3D (tried with its own renderer). The neighbours are worth a look when it goes wrong: at 11 of
+  50 test places most of what came out for the click lay on another sheet, and at 8 of these a neighbour covered far more of the right one ([example and limits](#when-it-goes-wrong-look-at-the-neighbours)).
 - **Windings for the spiral fit.** Where the scroll's axis is known (built in for 12 scrolls, or give it), a run also writes pairs of points on neighbouring sheets, in the form that the fit takes. Of 1,919 hand-marked pairs in PHercParis4 it reads 97 % and gets 96.6 % of those
   right (the organisers' winding inference: 83 and 94.3 %). Where sheets are pressed together, both are much worse ([more](#counting-windings)).
 - **Letters show on it.** An ink model finds 30 of 57 known letters and signs on layercount's sheets, 31 on GrowPatch's and 40 on the
   published surfaces ([picture](#letters-on-a-one-click-sheet)).
-- **Tested against VC3D's GrowPatch** at 50 places whose surface is known: level with the best of its four settings in how much of the right sheet it gets
-  (63 % of the window against 62 %), and more often a piece that is at least 90 % right (31 against 22). [The test, with its losses](#how-well-it-works).
-- **No GPU, no training, no annotations.** The example below takes 5 minutes on a fast computer with 4 cores and 15 on Colab's free machine, download included. The scan is streamed from the open data.
+- **Tested against VC3D's GrowPatch** at 50 places whose surface is known: no clear difference to the best of its four settings in how much of the right sheet it gets
+  (63 % of the window against 62 %), but more often a piece that is at least 90 % right (31 against 22). [The test, with its losses](#how-well-it-works).
+- **At 12 spots that somebody else picked it did worse,** and GrowPatch with the seed held got a little more right than layercount: [the outside test](#twelve-spots-that-somebody-else-picked).
+- **No GPU, no training, no annotations.** The example below takes about 5 minutes on a fast computer with 4 cores and 15 on Colab's free machine, download included. The scan is streamed from the open data.
 
 It gives pieces of a few square centimetres, not whole scrolls, and it can be wrong: [where it fails](#where-it-fails), [which tool when](#which-tool-when).
 
 ## Try it
 
-In the browser, on Colab's free machine: [try_it.ipynb](https://colab.research.google.com/github/arandomhooman/layercount/blob/main/try_it.ipynb) (about 15 minutes).
+In the browser, on Colab's free machine: [try_it.ipynb](https://colab.research.google.com/github/arandomhooman/layercount/blob/main/try_it.ipynb) (about 15 minutes; timed before the neighbours came along, which add about half a minute).
 Or on Linux or Windows, with Python 3.12 or 3.13:
 
 ```sh
@@ -38,18 +40,20 @@ organisers' surface prediction `surface-m7`, one scan of each; [other volumes](d
 |---|---|
 | `x.tif` `y.tif` `z.tif` `meta.json` | the flat sheet as a `tifxyz` surface for VC3D (*File → Stores → Import from Folder*) and its tools |
 | `flat.png` | the scan just under the sheet, laid flat |
-| `cross_section.png` | the scan's own XY slice at the seed with the line of the surface in it |
+| `cross_section.png` | the scan's own XY slice at the seed, plain and with the lines of the surfaces that cross it; a ring marks the click |
 | `layers.png` | a cut through the scan with every sheet in its own colour |
 | `windings.json` | pairs of points on neighbouring sheets, for the spiral fit (only where the scroll's axis is known) |
 
-**Look at `flat.png` and `cross_section.png` before you trust it.** In `flat.png`, fibres that run through without a break mean that it stays on *one* sheet; in
-`cross_section.png` you see whether that is *yours*, the one that you clicked. If it isn't, click again half a millimetre further along the sheet.
+Up to two more folders beside it, `…_layer-1` and `…_layer+1`, hold the next sheet on either side as `tifxyz`, with its `flat.png` (+ is further into the papyrus, as far as the axis is right).
+
+**Look before you trust it.** The sheet without a number is the tool's guess. In `cross_section.png`, compare the coloured lines with the plain scan, along their whole length and not only at the ring. In `flat.png`, look for fibres that break off: there the
+surface may change sheets. A smooth picture can still be the wrong sheet, so check it at other heights in VC3D too. If a neighbour follows your sheet better, take that; if none of the three does, click again half a millimetre further along the sheet. Give every try its own `--out`.
 
 **Front or back?** That follows from the scroll's axis, which is published for [12 of the 36 scrolls](docs/method.md#front-or-back). In the others the middle of the scan stands in for it, and
 where that is wrong, `flat.png` shows the back, with the writing mirrored. Give the scroll's middle at the height of the seed (`--centre X Y`) to be sure, and to get a `windings.json` there too.
 
 ```sh
-layercount --scroll 0139 --seed 3436 4509 5373 --layers -1 1              # the sheets before and behind it as well
+layercount --scroll 0139 --seed 3436 4509 5373 --layers -2 2              # two sheets to either side (0 0: only the clicked one)
 layercount --scroll 0139 --seed 3436 4509 5373 --size 40 60 --passes 30   # height and width in mm; one pass for every 2 mm
 ```
 
@@ -65,7 +69,7 @@ and nobody corrects anything. What counts is a window of 20 x 20 mm, there only 
 ![The same click in GrowPatch and in layercount: the flat sheet with its fibres, right and wrong parts, and the slice of the scan](docs/side_0139_02.jpg)
 
 The same click in both tools: 95 % right with layercount, 44 % with GrowPatch with the seed held. **This is the best case:** of the places where both start on the right sheet the one with
-layercount's largest lead (PHerc. 0139, a scroll that it was tuned on). On average the two are level, and [the losses](#side-by-side) are shown too.
+layercount's largest lead (PHerc. 0139, a scroll that it was tuned on). On average there is no clear difference, and [the losses](#side-by-side) are shown too.
 *Top: the scan just under each surface, all three laid out like the known one on the left, so that they can be compared spot by spot. Middle: green lies on the right sheet, orange on another, black is empty, dark
 can't be judged. Bottom: the scan's own XY slice with the line of each surface in it.*
 
@@ -85,7 +89,7 @@ can't be judged. Bottom: the scan's own XY slice with the line of each surface i
 
 *Clean* means that at least 90 % of what was drawn in the window is on the right sheet. A *slip* is a separate patch of at least 1 mm² on another one.
 
-**Against GrowPatch with the seed held it is level.** On average layercount has 1.7 points more of the window on the right sheet (95 % range −2.6 to +6.6) and 4.8 fewer on another
+**Against GrowPatch with the seed held there is no clear difference in how much is right.** On average layercount has 1.7 points more of the window on the right sheet (95 % range −2.6 to +6.6) and 4.8 fewer on another
 one (0.1 to 9.9; with GrowPatch run again 4.6, −0.4 to 9.8). It is better at 14 places, the same at 25 and worse at 11, and in the three scrolls where none of its settings was tried out neither difference is sure.
 
 **Its pieces are more often clean.** At 9 places only its piece is, at none only GrowPatch's; with GrowPatch run again at 10 and at none. Clean isn't complete: it leaves more of the window empty, 20 against
@@ -95,7 +99,7 @@ one (0.1 to 9.9; with GrowPatch run again 4.6, −0.4 to 9.8). It is better at 1
 **Slips are no sure lead.** 1.6 a place against 2.4, but 2.0 when GrowPatch was run again.
 
 **As a second opinion.** Where layercount and GrowPatch with the seed held agree, on 62 % of the judged window, 89 % is right: 99 % in PHerc. 0211, 65 % in 1447. Where they lie apart, layercount is right on
-44 % and GrowPatch on 26 %. (Looked at after the test.)
+44 % and GrowPatch on 26 %. (Looked at after the test.) At [spots picked by somebody else](#twelve-spots-that-somebody-else-picked) that is worth much less: they lie close together along 54 % of the fibre, and both are right on 63 % of that.
 
 **A tip for GrowPatch that came out of this: hold the seed.** What GrowPatch is set to matters more than which of the two tools one takes. With `"seed_anchor_xyz": [x, y, z]`, the seed once more, in its
 parameter file it gets 8.2 points more on the right sheet (2.5 to 15.2) and 8.5 fewer on another one (2.7 to 15.5), and starts on the right sheet at 47 places instead of
@@ -106,6 +110,42 @@ line. [The merger lock](https://github.com/ScrollPrize/villa/pull/2900) didn't h
 
 **Larger pieces.** In three windows of 40 x 40 mm, four times the area, layercount gets 82 % right and puts 5 % on another sheet, GrowPatch with the seed held 76 and 11 %. The largest
 unbroken right piece has 12.5 cm². Three places are too few to say which is better there ([table](bench/README.md#larger-pieces)).
+
+### When it goes wrong, look at the neighbours
+
+![Two places, each with the three sheets on a slice of the scan and maps of what is right: at the first +1 is mostly right, at the second only partly](docs/neighbours.jpg)
+
+*Two places picked to show both sides. Above, the clicked sheet covers little of the right one, but +1 covers most of it. Below, +1 is better too, but it changes over somewhere as well: neither can be used whole. The white line, the right sheet, is known here only because somebody published it. (Fresh runs: the shares can differ by a point from the tables, which come from saved ones. Black is also where the published sheet ends.)*
+
+At 11 of the 50 places most of what layercount draws lies on another sheet. At 8 of those 11 one of the two neighbours from the same run covers over 20 points more of the right one: 64 % of the window on average, where the clicked
+sheet has 10 %. (The other three are places in PHerc. 0306B where every method gets 1 to 5 % and the known surface itself [may be at fault](bench/README.md#the-places).) With the best of the three at every place it would be 72 % right over all 50 instead of 63 (and 8 % on another sheet instead of 17), and 48 instead of 44 % at the [twelve spots](#twelve-spots-that-somebody-else-picked).
+
+- **That is an upper bound,** picked with the answer in hand. How often somebody who looks at the three picks the right one, we don't know.
+- **A look at the click alone isn't enough.** At 6 of the 8 most of what the better neighbour draws within half a millimetre of the click isn't on the right sheet; further out it is.
+- This was looked at after the test. A second click wasn't tried, with either tool ([by scroll, and place by place](bench/README.md#the-sheets-on-either-side)).
+
+### Twelve spots that somebody else picked
+
+AndreasHad, from the Vesuvius Challenge's Discord, ran layercount at 12 spots in PHerc. 0139, drawn by lot from places where the challenge's team had traced a fibre by hand. **It did clearly worse there than at
+our own 50 places, and fell behind GrowPatch with the seed held.**
+
+- **Their check:** does the fibre keep its place between the numbered layers? 10 of the 12 clicks gave a result. At 3 of them 99 to 100 % of the points that could be judged stay within half a layer of where they were at the click, at the
+  other 7 it slips somewhere. The mean of the ten is 71 %.
+- **Our check, for both tools:** how much of the fibre lies on the sheet that comes back? We ran the twelve clicks again for it, and a click without a sheet counts as empty. The rule was fixed before anything was scored with it. AndreasHad
+  suggested a limit of 4 to 5 voxels; we took 4.5. GrowPatch started from the nearest predicted face, layercount from the click itself.
+
+| 12 spots, one click each (means) | GrowPatch | … seed held | **layercount** |
+|---|---|---|---|
+| of the fibre on the right sheet | 43 % | **50 %** | 44 % |
+| on another sheet | 40 % | 37 % | **33 %** |
+| empty | 17 % | **13 %** | 23 % |
+
+GrowPatch with the seed held is better at 7 spots, the same at 2 and worse at 3. Twelve spots are too few to be sure of that lead (6 points, 95 % range −2 to 15). About 40 % of it comes from points
+where only one of the two gives a sheet, 60 % from points where both do: there GrowPatch is right on 62 %, layercount on 57 %. GrowPatch doesn't give exactly the same surface every time: run again it gets 51 % with the seed held and 40 % without.
+
+**What is different from the test above?** Our 50 places lie on sheets that somebody had managed to trace, so on the easier side. Only 2 of these 12 lie on or next to one. This check is stricter, too (with a limit of 6 voxels, as above,
+layercount gets 51 %, GrowPatch with the seed held 58). And layercount's settings come from this scroll, so a part of its lead there
+in our own test (87 against 80 %) may be tuning. [All 12 spots](bench/README.md#twelve-spots-that-somebody-else-picked)
 
 ### Letters on a one-click sheet
 
@@ -187,13 +227,14 @@ layercount-windings --scroll 0139 --out 0139.json      # 108 windows, 12 minutes
 
 **Check these files before you use them.** In PHerc. 0139, on which layercount was tuned, that gave 7,063 pairs. Published sheets allow a check of 834 of them, and
 94 % are right. In two scrolls where nothing was tuned it is less: 79 % of neighbours in PHerc. 0332, 77 % of points two sheets apart in PHerc. 1447. The files don't show which ones are wrong, so give them a low weight in a fit and leave out
-places where sheets are pressed together. Whether they make a fit better has not been tried. Others have tried automatic ones of their own:
+places where sheets are pressed together. Our one trial, a stretch of 1,500 slices of PHerc. 0139, was [inconclusive](bench/README.md#do-the-pairs-make-a-spiral-fit-better): no measurable difference. Others have tried automatic ones of their own:
 [autowind](https://github.com/CanadaApollo6/vesuvius-spiral-chains)'s, made from a surface mask as well, helped much in PHerc. 1667 and did harm in PHercParis4, where sheets touch;
 [windcon](https://github.com/praysimanjuntak/windcon)'s had mixed results.
 
 ## Where it fails
 
-At 10 of the 50 places less than a fifth of the window came out right.
+At 10 of the 50 places less than a fifth of the window came out right, and [at spots picked by somebody else](#twelve-spots-that-somebody-else-picked) it went wrong more often.
+Three of the 10 are in PHerc. 0306B, where every method gets 1 to 5 %. The known surface itself is torn or stretched most there and [may be at fault](bench/README.md#the-places).
 
 - **The first millimetre.** Where sheets touch at the seed, the wrong one may be taken: at 9 of the 50 places the surface starts on another sheet than
   the known one, mostly without a warning in the log. GrowPatch with the seed held does so at 3 (5 when it was run again), so try that one there.

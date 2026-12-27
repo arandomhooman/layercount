@@ -7,11 +7,12 @@ lies on. What it brings back is compared with a published surface of that sheet.
 In short:
 
 - **One click:** layercount gets 63 % of the window on the right sheet and puts 17 % on another one, GrowPatch with the seed held (the best of its four variants) 62 % and 22 % (mean of 50 places in
-  five scrolls). In that the two are level. At 31 places at least 90 % of what layercount draws is right, against 22 (21 when GrowPatch was run again).
+  five scrolls). In that there is no clear difference between the two. At 31 places at least 90 % of what layercount draws is right, against 22 (21 when GrowPatch was run again).
 - **Counting:** 96.6 % of neighbouring sheets come out one apart in PHercParis4 and 78.6 % in PHerc. 0332, where many are pressed together. Of the pairs that the tool writes
   into its files, 94 % are right in PHerc. 0139, the scroll it was tuned on.
 - **Letters:** of 57 letters and signs that others found, an ink model finds 40 on the published surfaces, 30 on layercount's flat sheets and 31 on GrowPatch's with the seed held.
-- **What this doesn't show:** how it does in a sixth scroll or on pieces of more than 16 cm², and whether its pairs make a spiral fit better.
+- **Somebody else's spots:** at 12 spots in PHerc. 0139 that we had no part in choosing it did much worse, 44 % right against 50 % for GrowPatch with the seed held ([table](#twelve-spots-that-somebody-else-picked)).
+- **What this doesn't show:** how it does in a sixth scroll or on pieces of more than 16 cm², and whether its pairs can make a spiral fit better: our one trial was [inconclusive](#do-the-pairs-make-a-spiral-fit-better).
 
 ## The places
 
@@ -32,6 +33,11 @@ Some of their faults are known. [villa issue 3076](https://github.com/ScrollPriz
 three places on w058 the result is much the same: 65 % of the window right against 62 for GrowPatch with the seed held, 30 clean pieces against 22. The issue also names points in PHerc. 0139 where w045 to w047 change sheets; none of them lies in a window. It has more such blocks
 without coordinates, and we haven't checked those.
 
+**At three places the known surface itself may be at fault.** At 0306B_02, _03 and _07 every method gets only 1 to 5 % right, and there the known surface is stretched or torn more than at any other place: 10.8, 3.6 and 5.8 % of its quads in the window
+have a side over 1.5 times the usual length, which in a method's surface would count as a tear (2.3 % at 0306B_01, where every method has about 65 % right or more, under 1 % everywhere else). In a slice of 0306B_03 it climbs over several layers right beside the click.
+We noticed this after the test, so the places stay in the table. Without the two above 5 %, a limit written down before the counting, layercount has 66.0 % right and 16.9 % on another sheet, GrowPatch with the seed held 64.3 and 20.6: the lead in what is right stays at 1.7 points, the one in what is wrong shrinks from 4.8 to 3.7
+([reference.py](reference.py)).
+
 The places were picked by a rule before any method had run, and nobody looked at one before it was on the list:
 
 - A square lattice of points, 20 mm apart, goes over the flat grid of every known surface, with one point on its middle. A place is the window of
@@ -46,7 +52,7 @@ The places were picked by a rule before any method had run, and nobody looked at
 
 | | |
 |---|---|
-| **layercount** | Its default settings: a window of 22 x 22 mm, a slab of 48 voxels to either side, 2 mm further with every pass, at most 9 passes; after 45 minutes a place counts as empty. The settings were tried out at four other places (two in PHerc. 0211, two in 0139, points of the lattice that the rule had left over), then written down, then all 50 places were run once. Besides the prediction it reads the scan itself. |
+| **layercount** | Its default settings: a window of 22 x 22 mm, a slab of 48 voxels to either side, 2 mm further with every pass, at most 9 passes; after 45 minutes a place counts as empty. The settings were tried out at four other places (two in PHerc. 0211, two in 0139, points of the lattice that the rule had left over), then written down, then all 50 places were run once. Besides the prediction it reads the scan itself. Only the clicked sheet counts (`--layers 0 0`). |
 | **GrowPatch** | `vc_grow_seg_from_seed` of VC3D, build ecd2c46 of 23 December 2026, on the same prediction `surface-m7` and its published normal grids: mode `seed`, steps of 20 voxels, 75 generations (14 mm in every direction), random seed 1, at most 60 minutes, everything else at its default. We did not tune it. VC3D's dialog has two more growth modes, *Projection* and *Streamline*, which follow the scan's own layering and not the prediction, and hold the seed: those were not tested. |
 | **GrowPatch, seed held** | The same with `seed_anchor_xyz`, which keeps one node of the surface at the clicked point (by Chase Hendrick, [villa #2063](https://github.com/ScrollPrize/villa/pull/2063); off by default). |
 | **GrowPatch, merger lock** | The same as the first with `merger_lock_enable`, a guard against jumping where the prediction has grown two sheets together (by Po-Han Shih, [villa #2900](https://github.com/ScrollPrize/villa/pull/2900); off by default). |
@@ -61,7 +67,7 @@ What a careful reader should know:
 - **The numbers were measured with the version that was frozen before the test**, not with the tidied code in this repository. The tidied code
   was then run at all 50 places too, installed with `pip` on another machine: at 48 places its surface is exactly the same, at the other two (0211_03 and
   0211_07) the outer edge differs a little, and the shares are the same: 63.5 % right, 16.9 % on another sheet, 19.7 % empty. What has changed in it since
-  are messages, the reading of finer scans and the form of the files.
+  are messages, a warning, the two neighbouring sheets with their picture, the reading of finer scans and the form of the files. The clicked sheet of the example is the same with and without them.
 - **GrowPatch was run twice, because the first run was unfair to it.** We had given it a limit of 12.5 mm of the scroll's height to either side of the
   seed. When one corner of a patch reaches such a limit, plain GrowPatch stops growing on every side ([villa issue
   2104](https://github.com/ScrollPrize/villa/issues/2104)), and 47 of its 50 patches had ended like that. We found out after the test. So it was run again at all 50 places, by a rule written down
@@ -79,6 +85,7 @@ What a careful reader should know:
   for junctions, and its author reports gains where an existing patch is continued, which nobody has tested here.
 - **The places aren't independent.** 8 to 12 of them share a scroll, so the ranges below, from drawing places at random, say little about how it
   would go in a sixth scroll. With whole scrolls drawn instead, the difference to GrowPatch with the seed held is +1.7 points (−2.4 to +4.9) in the right share and −4.8 points (−8.3 to −0.1) on another sheet. With five scrolls even that is rough.
+  And the nine places in PHerc. 1447 are only three spots, each on three nearby sheets, at most 2 mm apart. We noticed that after the release. With each spot counted once (44 instead of 50) the differences to GrowPatch with the seed held are +2.7 points (95 % range, spots drawn at random: −1.8 to +7.9) and −6.1 (−11.5 to −1.5), so this comparison stays much the same.
 
 ## What is counted
 
@@ -225,6 +232,90 @@ Right / other / empty in % of the judged part of the window.
 | layercount | +1.8 | -1.0 | +0.9 | +1.1 | +0.5 |
 | HerculeX sheet, nearest winding | +0.7 | -2.1 |  | +0.5 |  |
 | HerculeX sheet, best winding | +0.7 | -2.5 |  | +0.6 |  |
+
+### The sheets on either side
+
+Every run numbers all sheets around the click, so the next ones can be taken out of it as well. Here the clicked sheet (0), the one before it (-1) and the one behind it (+1) were each scored whole, like any
+surface above and with the same usual offset. *Best of the three* is at every place the one that covers most of the right sheet. Choosing it needs the known surface, so this is **an upper bound** for somebody
+who looks at the three and picks. It was looked at after the test, with the version of the test, by taking the sheets out of its saved last pass again (the clicked one scores within 0.13 points of the published result
+at every place). The two averages and the two counts over all 50 places were planned before the numbers were seen; the rows by scroll and everything below came after.
+
+| | places | clicked sheet: right | on another | best of the three: right | on another | a neighbour has over 2 points more | over 20 |
+|---|---|---|---|---|---|---|---|
+| **all** | 50 | 63.5 % | 16.8 % | **72.2 %** | **8.2 %** | 9 | 8 |
+| 0211 | 12 | 69.8 % | 0.5 % | 69.8 % | 0.5 % | 0 | 0 |
+| 0358 | 8 | 51.5 % | 30.2 % | 69.8 % | 12.9 % | 3 | 3 |
+| 0306B | 9 | 55.0 % | 15.0 % | 55.8 % | 14.6 % | 1 | 0 |
+| 1447 | 9 | 42.8 % | 37.1 % | 70.5 % | 8.8 % | 4 | 4 |
+| 0139 | 12 | 87.0 % | 10.5 % | 89.9 % | 7.7 % | 1 | 1 |
+
+At 11 places more of the clicked sheet lies on another one than on the right one. Eight of these are the ones with over 20 points to gain:
+
+| | better one | clicked: right | better one: right | on another | clicked one passes the start check | better one, too |
+|---|---|---|---|---|---|---|
+| 0139_06 | +1 | 19 % | 54 % | 39 % | yes | no |
+| 0358_02 | +1 | 8 % | 52 % | 11 % | no | yes |
+| 0358_06 | -1 | 24 % | 52 % | 30 % | yes | no |
+| 0358_08 | +1 | 5 % | 79 % | 6 % | yes | yes |
+| 1447_02 | -1 | 1 % | 83 % | 1 % | no | no |
+| 1447_04 | +1 | 4 % | 78 % | 4 % | yes | no |
+| 1447_06 | +1 | 2 % | 72 % | 15 % | no | no |
+| 1447_09 | +1 | 20 % | 43 % | 33 % | no | no |
+
+(1447_06 and _09 are one spot on two nearby sheets, so these are eight places at seven spots.)
+
+The start check asks whether most of what is drawn within 0.5 mm of the click is on the right sheet. At six of the eight the better neighbour fails it, so a look at the click alone can't settle which to take. The numbers say the same: near the click (40 voxels)
+the known surface has number 0 in the median at 48 of the 50 places, these eight included; over the whole slab its most common number at these eight is the neighbour's. Two simple ways of letting the tool choose, where its sheet passes 2.4 voxels or more from the click (13 places), were tried on
+these same places: always the sheet behind, or the one that lies nearer. Both made the average worse (60.6 and 59.5 % right). So the tool always gives 0 as its answer, and the neighbours beside it. Two sheets to either side instead of one add almost nothing (72.3 %).
+
+At the twelve spots below, with their stricter measure, the best of the three has 48.1 % of the fibre right and 30.6 % on another sheet, the clicked one 43.6 and 33.3; a neighbour is clearly better at 2 of the 12.
+[neighbours.json](neighbours.json) has the shares of all 50 places. [three.py](three.py) draws the picture on the front page.
+
+## Twelve spots that somebody else picked
+
+After the release AndreasHad, from the Vesuvius Challenge's Discord, ran layercount at 12 spots in PHerc. 0139 and put the results there. The spots were drawn by lot from places where the challenge's team had traced a fibre by hand,
+and each click lies on its fibre. We had no part in the choice. Thanks to AndreasHad for the test, for the script and for the leave to show it here.
+
+**Their measure** asks about the numbering: at every point of the fibre, between which two numbered layers does it lie, and is that the same place as at the click? Our own run of the same 12 clicks, scored with their script, comes
+within 4 points of their numbers at 9 of the 10 spots with a result. (At spot 5, where little can be judged, it gives 52 % instead of 9; and spot 6 gave us a surface, with a warning.)
+
+**Ours** works for GrowPatch as well, which has no numbers. It is a distance check like that of the 50 places, but along a line: at every point of the fibre it looks for cells of the surface along the papyrus' normal, up to 28 voxels
+to either side and less than 5 beside it. A cell within 4.5 voxels, after the method's usual offset (the median height, separately for fibres up the scroll and round it), counts as right, only cells further away as another sheet, none at all
+as empty. The rule was written down after AndreasHad's table had been seen, but before either tool's surfaces were scored with it. GrowPatch ran as in the big test, with its seed moved onto the nearest predicted voxel.
+
+| Spot | Click (x, y, z) | Fibre runs | Their check | layercount: right / other / empty, % | GrowPatch, seed held | GrowPatch |
+|---|---|---|---|---|---|---|
+| 0 | 2923, 2790, 17282 | round the scroll | slips, 59 % (of 76 %), warned | 18 / 60 / 23 | 48 / 48 / 5 | 39 / 56 / 5 |
+| 1 | 1104, 3849, 4377 | round the scroll | slips, 65 % (of 73 %) | 51 / 40 / 10 | 73 / 26 / 1 | 75 / 24 / 0 |
+| 2 | 5602, 2528, 11274 | up the scroll | stays, 99 % (of 88 %) | 61 / 39 / 0 | 64 / 36 / 0 | 60 / 40 / 0 |
+| 3 | 1659, 3245, 6571 | up the scroll | slips, 60 % (of 97 %) | 48 / 52 / 0 | 55 / 45 / 0 | 1 / 98 / 1 |
+| 4 | 2766, 3363, 3214 | round the scroll | slips, 76 % (of 42 %) | 30 / 12 / 58 | 55 / 45 / 0 | 53 / 47 / 0 |
+| 5 | 3064, 4151, 13133 | up the scroll | slips, 9 % (of 41 %), warned | 19 / 28 / 52 | 9 / 34 / 58 | 1 / 6 / 94 |
+| 6 | 1695, 2339, 15553 | round the scroll | no result | 14 / 60 / 26 | 36 / 61 / 3 | 26 / 73 / 1 |
+| 7 | 2257, 2038, 4930 | round the scroll | stays, 100 % (of 91 %) | 93 / 7 / 0 | 91 / 9 / 0 | 89 / 11 / 0 |
+| 8 | 4088, 2923, 8070 | up the scroll | no result | 0 / 0 / 100 | 4 / 24 / 72 | 7 / 15 / 78 |
+| 9 | 1410, 3087, 3860 | up the scroll | slips, 75 % (of 83 %) | 58 / 34 / 8 | 45 / 55 / 0 | 37 / 63 / 0 |
+| 10 | 2695, 4161, 3815 | round the scroll | stays, 100 % (of 96 %) | 95 / 5 / 0 | 94 / 6 / 0 | 95 / 5 / 0 |
+| 11 | 2647, 4667, 10716 | up the scroll | slips, 63 % (of 96 %) | 36 / 64 / 0 | 26 / 58 / 16 | 27 / 45 / 28 |
+| **Mean** | | | 71 % at 10 spots | **44 / 33 / 23** | **50 / 37 / 13** | **43 / 40 / 17** |
+
+- **Against GrowPatch with the seed held** layercount is better at 3 spots, the same (within 2 points) at 2 and worse at 7: −6.3 points right on average, 95 % range −14.5 to +1.6. Against plain GrowPatch it is better at 5, the same at 2 and
+  worse at 5 (+1.0). At least 90 % of what is drawn is right at 2, 2 and 1 spots.
+- GrowPatch doesn't give exactly the same surface every time: run again it gets 51 % with the seed held and 40 % without.
+- **The limit was changed once,** from the 6 voxels of the big test to 4.5, before anything had been scored: AndreasHad pointed out that the next sheet is often only about 10 voxels away in this scroll. With 4, 5 or 6 voxels the order of the
+  three stays the same (41, 46 and 51 % right for layercount, 47, 53 and 58 % for GrowPatch with the seed held).
+- **Where the lead comes from.** Both tools give a sheet along 73 % of the fibre, and there GrowPatch with the seed held is right on 62 %, layercount on 57 %. That makes about 60 % of the lead; the other 40 % comes from points where only one of
+  them gives a sheet.
+- **Agreement is no proof here.** The two lie close together along 54 % of the fibre, and both are right on 63 % of that (89 % of the window at the 50 places). (Looked at after the test.)
+- **The empty parts** are hardly ever holes in the piece: spot 8 has no sheet at all, and elsewhere the piece ends too early or passes by on a sheet more than 28 voxels away.
+- **At spots 5 and 8 there are no clear layers in the prediction:** the predicted surfaces around the click have no common direction. That can be measured before anything grows: 0.86 and 0.72 there on a scale from 0 to 1, at most 0.05 at the other ten spots and at
+  most 0.20 at our 50 places. From version 0.1.1 on layercount warns above 0.3. That limit comes from these twelve spots, so whether the warning is worth something elsewhere isn't known yet.
+- **Growing longer doesn't cure it.** With a window of 30 mm and 14 passes (`--size 30 30 --passes 14`, almost three times the time) layercount gets 41 % right, 38 % on another sheet and 21 % empty here. At our 50 places the same setting gives 67 % right
+  instead of 63 and 18 % on another sheet instead of 17. We had said beforehand that it only becomes the preset if it helps at both, so it stays an option.
+- **What it says about our own test:** the 50 places lie on published sheets, these mostly don't (only spot 10 lies on a published surface, and spot 8 next to one). In the big test both tools have far more right in this scroll, 87 % (layercount)
+  and 80 % (GrowPatch with the seed held).
+
+The fibres belong to the team that traced them and aren't in this repository.
 
 ## Larger pieces
 
@@ -479,10 +570,27 @@ layercount-windings --scroll 0139 --out all.json && python chains.py all.jsonl
 
 The two input files of PHercParis4 are in the [spiral dataset](https://dl.ash2txt.org/datasets/spiral_datasets/PHercParis4/).
 
+### Do the pairs make a spiral fit better?
+
+**Not measurably, in the one place where we tried.** The organisers' [fitter](https://github.com/ScrollPrize/villa/tree/main/spiral-fitting) (villa `5a4388f`) unrolled z 4500 to 6000 of PHerc. 0139 from its tracks and normals alone, with the settings that
+[windcon](https://github.com/praysimanjuntak/windcon) uses for such a comparison, 30,000 steps: twice without and twice with the pairs that `layercount-windings --between 4500 6000` finds there (8,350, of which 7,624 have both ends inside the stretch), everything else at the fitter's defaults. The judge is
+windcon's too: 67,579 pairs of points on neighbouring published windings (w023 to w059), which a good fit should count as one winding apart.
+
+| Fit | counted as one | as none | as two or more | published windings kept within one |
+|---|---|---|---|---|
+| without our pairs, seed 1 | 72.8 % | 10.2 % | 17.0 % | 15 of 37 |
+| without, seed 2 | 75.1 % | 9.3 % | 15.6 % | 13 of 37 |
+| with our pairs, seed 1 | 76.1 % | 7.7 % | 16.3 % | 12 of 37 |
+| with, seed 2 | 74.7 % | 7.6 % | 17.7 % | 11 of 37 |
+
+The rule was written down before the runs: better only if both fits with the pairs beat both without by more than those two differ from each other. They don't, so by that rule
+the result is inconclusive. The two fits without the pairs already differ by 2.3 points, and both lie below the 76.9 % (14 of 37) that windcon reports for its own fit without extra input, on a slightly different sample of 66,843 pairs. By default the
+fitter draws only about 13 of our pairs a step for a stretch this short. It is one stretch of the scroll that layercount was tuned on, with the scroll's axis and winding sense given, and it wasn't compared with adding hand-placed windings or fibres.
+
 ## What this doesn't show
 
 - It is a test of pieces of 20 x 20 mm, not of whole scrolls.
-- The known surfaces are where people succeeded, so these are not the worst parts of the scrolls. PHerc. 0358 and 1447 give an idea of
+- The known surfaces are where people succeeded, so these are not the worst parts of the scrolls: [spots picked in another way](#twelve-spots-that-somebody-else-picked) came out much worse. PHerc. 0358 and 1447 give an idea of
   crumpled ones.
 - GrowPatch is built to be steered by a person, who sees the mistake and corrects it. Here nobody steers either tool.
 - A part of the emptiness is not the methods' fault: where the prediction has a hole, neither tool has anything to go by.
