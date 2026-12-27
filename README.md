@@ -16,6 +16,7 @@ then takes out the one you clicked and lays it flat.
   published surfaces ([picture](#letters-on-a-one-click-sheet)).
 - **Tested against VC3D's GrowPatch** at 50 places whose surface is known: no clear difference to the best of its four settings in how much of the right sheet it gets
   (63 % of the window against 62 %), but more often a piece that is at least 90 % right (31 against 22). [The test, with its losses](#how-well-it-works).
+  At [46 more clicks](bench/README.md#46-more-clicks-in-three-scrolls): 57 against 56 % on the right sheet, and 29 against 36 % on another one.
 - **At 12 spots that somebody else picked it did worse,** and GrowPatch with the seed held got a little more right than layercount: [the outside test](#twelve-spots-that-somebody-else-picked).
 - **No GPU, no training, no annotations.** The example below takes about 5 minutes on a fast computer with 4 cores and 15 on Colab's free machine, download included. The scan is streamed from the open data.
 
@@ -96,6 +97,10 @@ one (0.1 to 9.9; with GrowPatch run again 4.6, −0.4 to 9.8). It is better at 1
 17 %. And two cautions: this measure was added when the results of layercount and of plain GrowPatch had been seen, and in the three scrolls where nothing was tried out it is 10 against 6 of 26, too few to be sure
 ([more on it](bench/README.md#what-is-counted)).
 
+**At 46 more clicks,** in three of the five scrolls, layercount and GrowPatch with the seed held covered 57 and 56 % on the right sheet, and 29 and 36 % on another one. Counting clicks at the same spot once, layercount has 1.8 points more on the right
+sheet (95 % range −2.8 to +6.4, no clear difference) and 6.2 fewer on another one (1.2 to 11.7 fewer; without PHerc. 1447 that is no longer sure). A part of that is caution: it leaves 14 % empty, GrowPatch 8. Clean pieces: 17 against 12. Both scored lower in PHerc. 0139
+than in the test: layercount 70 instead of 87 % right, GrowPatch 68 instead of 80 ([table](bench/README.md#46-more-clicks-in-three-scrolls)).
+
 **Slips are no sure lead.** 1.6 a place against 2.4, but 2.0 when GrowPatch was run again.
 
 **As a second opinion.** Where layercount and GrowPatch with the seed held agree, on 62 % of the judged window, 89 % is right: 99 % in PHerc. 0211, 65 % in 1447. Where they lie apart, layercount is right on
@@ -145,7 +150,7 @@ where only one of the two gives a sheet, 60 % from points where both do: there G
 
 **What is different from the test above?** Our 50 places lie on sheets that somebody had managed to trace, so on the easier side. Only 2 of these 12 lie on or next to one. This check is stricter, too (with a limit of 6 voxels, as above,
 layercount gets 51 %, GrowPatch with the seed held 58). And layercount's settings come from this scroll, so a part of its lead there
-in our own test (87 against 80 %) may be tuning. [All 12 spots](bench/README.md#twelve-spots-that-somebody-else-picked)
+in our own test (87 against 80 %) may be tuning; at twenty more clicks it is 70 against 68. [All 12 spots](bench/README.md#twelve-spots-that-somebody-else-picked)
 
 ### Letters on a one-click sheet
 

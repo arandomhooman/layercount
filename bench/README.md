@@ -8,6 +8,7 @@ In short:
 
 - **One click:** layercount gets 63 % of the window on the right sheet and puts 17 % on another one, GrowPatch with the seed held (the best of its four variants) 62 % and 22 % (mean of 50 places in
   five scrolls). In that there is no clear difference between the two. At 31 places at least 90 % of what layercount draws is right, against 22 (21 when GrowPatch was run again).
+- **46 more clicks** in three of the scrolls: 57 against 56 % right, no clear difference; 29 against 36 % on another sheet, a difference that holds with every spot counted once, though not without PHerc. 1447 ([more](#46-more-clicks-in-three-scrolls)).
 - **Counting:** 96.6 % of neighbouring sheets come out one apart in PHercParis4 and 78.6 % in PHerc. 0332, where many are pressed together. Of the pairs that the tool writes
   into its files, 94 % are right in PHerc. 0139, the scroll it was tuned on.
 - **Letters:** of 57 letters and signs that others found, an ink model finds 40 on the published surfaces, 30 on layercount's flat sheets and 31 on GrowPatch's with the seed held.
@@ -153,6 +154,32 @@ The best GrowPatch variant is **GrowPatch, seed held**.
 | 0139 | 12 | 74% | 64 / 35 / 1 | 80 / 18 / 1 | 60 / 37 / 2 | 76 / 21 / 3 | 87 / 10 / 3 |
 
 Right / other / empty in % of the judged part of the window.
+
+### 46 more clicks in three scrolls
+
+Later we shifted the lattice by half a step on the published sheets of PHerc. 0306B, 1447 and 0139 and clicked again, at least 8 mm on the flattened grid from every earlier place on the same sheet (0211 and 0358 have no room left). That gave 48 places; two were left out
+before any tool ran there, because over 5 % of the known surface in their windows is stretched or torn ([as above](#the-places)). Settings and usual offsets are those of the test. Some windows overlap earlier ones, so these are new clicks on known sheets, not new
+parts of the scrolls. layercount ran there first, to try out a change that then failed (below); GrowPatch with the seed held was added after layercount's numbers had been seen, with the way of comparing written down before its own.
+
+| | places | layercount | GrowPatch, seed held |
+|---|---|---|---|
+| **all** | 46 | **57 / 29 / 14** | **56 / 36 / 8** |
+| 0306B | 6 | 55 / 31 / 13 | 54 / 39 / 7 |
+| 1447 | 20 | 45 / 31 / 24 | 43 / 43 / 14 |
+| 0139 | 20 | 70 / 26 / 4 | 68 / 29 / 3 |
+
+Right / other sheet / empty in % of the judged part of the window.
+
+- **Right sheet:** no clear difference, as in the test. **Another sheet:** layercount puts less there. In PHerc. 1447 the known sheets lie so close to one another that several clicks fall
+  on the same spot, so clicks less than 5 mm apart (linked in chains) count as one group. Over the 29 groups layercount minus GrowPatch is +1.8 points right (95 % range, groups drawn at random: −2.8 to +6.4) and −6.2 on another sheet (−11.7 to −1.2).
+  The second difference hangs on PHerc. 1447: without that scroll it is −4.8 (−10.0 to +0.4) and no longer sure.
+- **A part of that is caution:** layercount leaves 14 % of the judged area empty, GrowPatch 8 %. Of what each draws, 64 % is right on average for layercount (45 pieces, one click gave none) and 58 % for GrowPatch (46).
+- Place by place layercount has over 2 points more of the right sheet at 18 of the 46, GrowPatch at 11. Clean pieces (at least 90 % of what is drawn is right): 17 against 12. Starting on the right sheet: 44 against 46.
+- **Both scored lower in PHerc. 0139 than in the test:** layercount has 70 % right at the twenty and 87 at the twelve of the test, GrowPatch 68 and 80. Of layercount's lead there (7 points in the test, on the scroll that it was tuned on) 2 are left. At 5 of the twenty layercount starts on the right sheet but covers under 20 % of it, because it leaves it further out (10 % right on average there, 90 at the
+  other 15); GrowPatch has 22 and 83 at the same clicks. In the test that happened to layercount at one of twelve.
+- **What failed:** a change to the numbering, extra links that follow the scan alone over 32 and 64 voxels. At the 50 places it had gained 0.7 points of the right sheet, over these groups it lost 0.5. It isn't in this repository.
+
+[more.json](more.json) has the clicks, the groups and the shares, and `python more.py` works out the differences and ranges from it.
 
 ### The 29 places that a HerculeX sheet passes
 
@@ -609,6 +636,9 @@ python tables.py work/scores.json
 python charts.py work/scores.json work
 python gallery.py work 0139_01 0139_01.jpg --methods grow ours          # a side-by-side picture (looks up the numbers in work/scores.json)
 ```
+
+`charts.py` needs Matplotlib (`pip install matplotlib`). For the [46 more clicks](#46-more-clicks-in-three-scrolls)
+put the list under `places` in [more.json](more.json) into a file `work/places.json` in a new folder before `prepare.py`, run `ours` and `growanchor`, and score with the usual offsets of the test, which stand in [scores.json](scores.json) (`score.py` would work out new ones).
 
 `prepare.py` was written after the test and gives the same known surfaces to the last digit. Of the 7.6 million points where it was asked whether
 the known surface lies clearly on one face, 2,170 (0.03 %) come out differently, all at the rims of holes. The script that cut the windows out of
